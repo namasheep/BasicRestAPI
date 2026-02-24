@@ -9,7 +9,96 @@ servers:
     description: Development server
   - url: https://localhost:8081/api
     description: Development server with TLS Profile
-paths: {}
+paths:
+  /item:
+    post:
+      description: Adds an item to the store inventory with quantity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemRequest'
+      responses:
+        '200':
+          description: Item stored successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemResponse'
+        default:
+          $ref: '#/components/responses/Problem'
+  /item/{id}:
+    get:
+      description: 'Get an Item by its id'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Item found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemResponse'
+
+        '404':
+          description: Item not found
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      description: 'Updates an entire item given its id'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemRequest'
+
+      responses:
+        '200':
+          description: 'Successfully replaced item'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemResponse'
+        default:
+          $ref: '#components/responses/Problem'
+    patch:
+      description: 'Updates an existing item by id'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemPatchRequest'
+      responses:
+        '200':
+          description: 'Updated object successfully'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemResponse'
+
 components:
   responses:
     Problem:
@@ -63,5 +152,43 @@ components:
       description: JWT Authentication
       scheme: bearer
       bearerFormat: JWT
+  schemas:
+    ItemRequest:
+      type: object
+      required: [name, quantity]
+      properties:
+        name:
+          type: string
+        quantity:
+          type: integer
+          minimum: 0
+          format: int32
+
+    ItemPatchRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        quantity:
+          type: integer
+          minimum: 0
+          format: int32
+
+    ItemResponse:
+      type: object
+      required: [name, id, quantity]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: 'Car'
+        quantity:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 5
+
 security:
   - jwt: []
